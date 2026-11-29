@@ -54,6 +54,6 @@
     </HBox>
 
     <Label styleClass="texto"
-           text="J: jogos | V: vitórias | E: empates | D: derrotas | GP: gols pró | GC: gols contra | SG: saldo de gols. Ordem: pontos e, em caso de empate, saldo de gols."
+           text="J: jogos | V: vitórias | E: empates | D: derrotas | GP: gols pró | GC: gols contra | SG: saldo de gols. Desempate: pontos, saldo de gols, gols pró e nome."
            wrapText="true"/>
 </VBox>

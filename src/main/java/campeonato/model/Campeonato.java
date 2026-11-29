@@ -2,6 +2,7 @@ package campeonato.model;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -187,16 +188,19 @@ public class Campeonato {
 
     // ---------------------------------------------------------- classificação
 
-    /** Ordena por pontos e, em caso de empate, por saldo de gols (critério do projeto original). */
+    // Comparator usado na tabela: pontos, saldo, gols pró e nome
+    private static final Comparator<Time> CRITERIO_CLASSIFICACAO = new ClassificacaoComparator();
+
+    // Mesma ideia escrita com os métodos prontos de Comparator (encadeando critérios):
+    // mais gols primeiro e, em caso de empate, nome em ordem alfabética
+    private static final Comparator<Artilheiro> CRITERIO_ARTILHARIA = Comparator
+            .comparingInt(Artilheiro::getGols).reversed()
+            .thenComparing(Artilheiro::getNome, String.CASE_INSENSITIVE_ORDER);
+
+    /** Cópia dos times ordenada pelo ClassificacaoComparator. */
     public List<Time> getClassificacao() {
         List<Time> tabela = new ArrayList<>(times);
-        tabela.sort((a, b) -> {
-            int porPontos = Integer.compare(b.getPontos(), a.getPontos());
-            if (porPontos != 0) {
-                return porPontos;
-            }
-            return Integer.compare(b.getSaldoGols(), a.getSaldoGols());
-        });
+        tabela.sort(CRITERIO_CLASSIFICACAO);
         return tabela;
     }
 
@@ -219,13 +223,7 @@ public class Campeonato {
         for (Jogador jogador : totalPorJogador.keySet()) {
             artilharia.add(new Artilheiro(jogador, nomeDoTime(jogador), totalPorJogador.get(jogador)));
         }
-        artilharia.sort((a, b) -> {
-            int porGols = Integer.compare(b.getGols(), a.getGols());
-            if (porGols != 0) {
-                return porGols;
-            }
-            return a.getNome().compareToIgnoreCase(b.getNome());
-        });
+        artilharia.sort(CRITERIO_ARTILHARIA);
         return artilharia;
     }
 

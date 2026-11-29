@@ -20,7 +20,9 @@ Evolução do projeto em console da disciplina de Projeto de Programação. Agor
 | Empate    |      1 |
 | Derrota   |      0 |
 
-Critério de classificação: pontos e, em caso de empate, saldo de gols.
+Critério de classificação (`ClassificacaoComparator`): pontos → saldo de gols → gols pró → nome (ordem alfabética).
+
+Artilharia: mais gols e, em caso de empate, nome.
 
 ## Estrutura MVC
 
@@ -37,6 +39,7 @@ src/main/java/
     │   ├── Time.java                elenco e estatísticas
     │   ├── Partida.java             confronto entre dois times e autores dos gols
     │   ├── Artilheiro.java          linha da tabela de artilharia
+    │   ├── ClassificacaoComparator.java  implements Comparator<Time> (critério da tabela)
     │   └── Campeonato.java          coleções e regras do campeonato
     └── controller/                  → CONTROLLER (eventos, Model e atualização da tela)
         ├── PrincipalController.java     menu e navegação entre telas
@@ -76,8 +79,9 @@ src/main/resources/campeonato/
 | `Map<String, Time>` / `HashMap` | busca do time pelo nome (evita nomes repetidos) |
 | `Map<Jogador, Integer>` / `LinkedHashMap` | autores dos gols de cada partida, na ordem em que marcaram (`getOrDefault` para contar) |
 | `Map<Jogador, Integer>` / `HashMap` | artilharia: soma os gols de cada jogador em todas as partidas, percorrendo `keySet()` |
+| `Comparator` | `ClassificacaoComparator` (classe que implementa a interface) ordena a tabela; a artilharia usa `Comparator.comparingInt(...).reversed().thenComparing(...)` |
 
-**POO (mantida do projeto original)**: abstração (`Pessoa`), herança em dois níveis (`Goleiro` → `Jogador` → `Pessoa`), encapsulamento, polimorfismo (`apresentar()` e `getTipo()` sobrescritos) e sobrecarga (`Partida.registrarGol(jogador)` e `registrarGol(jogador, quantidade)`, usadas ao registrar os autores dos gols).
+**POO (mantida do projeto original)**: abstração (`Pessoa`), herança em dois níveis (`Goleiro` → `Jogador` → `Pessoa`), encapsulamento, polimorfismo (`apresentar()` e `getTipo()` sobrescritos), implementação de interface (`ClassificacaoComparator implements Comparator<Time>`) e sobrecarga (`Partida.registrarGol(jogador)` e `registrarGol(jogador, quantidade)`, usadas ao registrar os autores dos gols).
 
 ## Como executar
 
