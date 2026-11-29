@@ -12,6 +12,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -134,6 +135,15 @@ public class PartidasController {
             }
         };
         cbAutor.setConverter(conversor);
+        // O JavaFX não mostra de novo o promptText depois que o valor volta a null,
+        // então a célula do botão exibe o texto de ajuda quando não há jogador escolhido
+        cbAutor.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(Jogador jogador, boolean empty) {
+                super.updateItem(jogador, empty);
+                setText(empty || jogador == null ? cbAutor.getPromptText() : conversor.toString(jogador));
+            }
+        });
         listaAutores.setCellFactory(TextFieldListCell.forListView(conversor));
         listaAutores.setItems(autores);
 
