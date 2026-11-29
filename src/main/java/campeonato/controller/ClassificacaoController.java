@@ -1,12 +1,16 @@
 package campeonato.controller;
 
+import java.util.function.Predicate;
+
 import campeonato.model.Artilheiro;
 import campeonato.model.Campeonato;
 import campeonato.model.Time;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 
@@ -65,8 +69,15 @@ public class ClassificacaoController {
     @FXML
     private TableColumn<Artilheiro, Number> colArtGols;
 
+    // Pseudo-classe CSS própria: no style.css, ".table-row-cell:lider" pinta a linha do 1º colocado
+    private static final PseudoClass LIDER = PseudoClass.getPseudoClass("lider");
+
     @FXML
     private void initialize() {
+        // O líder só é destacado depois que ele jogou; o artilheiro sempre tem gols
+        destacarPrimeiraLinha(tabelaClassificacao, time -> time.getJogos() > 0);
+        destacarPrimeiraLinha(tabelaArtilharia, artilheiro -> true);
+
         colArtPosicao.setCellValueFactory(
                 dados -> new SimpleIntegerProperty(tabelaArtilharia.getItems().indexOf(dados.getValue()) + 1));
         colArtNome.setCellValueFactory(new PropertyValueFactory<>("nome"));
@@ -85,6 +96,21 @@ public class ClassificacaoController {
         colGolsPro.setCellValueFactory(new PropertyValueFactory<>("golsPro"));
         colGolsContra.setCellValueFactory(new PropertyValueFactory<>("golsContra"));
         colSaldo.setCellValueFactory(new PropertyValueFactory<>("saldoGols"));
+    }
+
+    /**
+     * Troca a fábrica de linhas da tabela: cada TableRow liga/desliga a pseudo-classe :lider
+     * conforme a posição (índice 0 = primeira linha) e a condição recebida.
+     */
+    private static <T> void destacarPrimeiraLinha(TableView<T> tabela, Predicate<T> condicao) {
+        tabela.setRowFactory(t -> new TableRow<T>() {
+            @Override
+            protected void updateItem(T item, boolean empty) {
+                super.updateItem(item, empty);
+                boolean lider = !empty && item != null && getIndex() == 0 && condicao.test(item);
+                pseudoClassStateChanged(LIDER, lider);
+            }
+        });
     }
 
     public void setCampeonato(Campeonato campeonato) {

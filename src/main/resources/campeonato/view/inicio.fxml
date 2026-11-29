@@ -28,6 +28,25 @@
         </VBox>
     </HBox>
 
+    <!-- Destaques do campeonato (preenchidos pelo InicioController) -->
+    <HBox spacing="20">
+        <VBox styleClass="card-destaque" spacing="4" HBox.hgrow="ALWAYS" prefWidth="1">
+            <Label styleClass="card-rotulo" text="LÍDER"/>
+            <Label fx:id="lblLider" styleClass="card-destaque-valor" wrapText="true"/>
+            <Label fx:id="lblLiderInfo" styleClass="card-texto" wrapText="true"/>
+        </VBox>
+        <VBox styleClass="card-destaque" spacing="4" HBox.hgrow="ALWAYS" prefWidth="1">
+            <Label styleClass="card-rotulo" text="ARTILHEIRO"/>
+            <Label fx:id="lblArtilheiro" styleClass="card-destaque-valor" wrapText="true"/>
+            <Label fx:id="lblArtilheiroInfo" styleClass="card-texto" wrapText="true"/>
+        </VBox>
+        <VBox styleClass="card-destaque" spacing="4" HBox.hgrow="ALWAYS" prefWidth="1">
+            <Label styleClass="card-rotulo" text="PRÓXIMA PARTIDA"/>
+            <Label fx:id="lblProxima" styleClass="card-destaque-valor" wrapText="true"/>
+            <Label fx:id="lblProximaInfo" styleClass="card-texto" wrapText="true"/>
+        </VBox>
+    </HBox>
+
     <VBox styleClass="painel" spacing="8">
         <Label styleClass="subtitulo" text="Como usar"/>
         <Label styleClass="texto" text="1. Em Times, cadastre os times e seus técnicos."/>

@@ -165,6 +165,62 @@
     -fx-text-fill: #55685b;
 }
 
+/* cartões de destaque (líder, artilheiro, próxima partida) */
+.card-destaque {
+    -fx-background-color: linear-gradient(to bottom right, -verde-escuro, -verde);
+    -fx-background-radius: 14;
+    -fx-border-color: -dourado;
+    -fx-border-width: 0 0 0 5;
+    -fx-border-radius: 14;
+    -fx-padding: 16 20 16 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.18), 10, 0, 0, 3);
+}
+
+.card-rotulo {
+    -fx-text-fill: -dourado;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.card-destaque-valor {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.card-destaque .card-texto {
+    -fx-text-fill: #cfe8d5;
+}
+
+.texto-suave {
+    -fx-text-fill: #55685b;
+    -fx-font-size: 13px;
+}
+
+/* placar da tela de partidas: Mandante [ ] x [ ] Visitante */
+.placar {
+    -fx-background-color: #f3faf4;
+    -fx-background-radius: 10;
+    -fx-padding: 10;
+}
+
+.placar-time {
+    -fx-font-weight: bold;
+    -fx-text-fill: -verde-escuro;
+}
+
+.placar-x {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9bb5a2;
+}
+
+.text-field.placar-gols {
+    -fx-alignment: CENTER;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
 /* ------------------------------------------------------------ botões */
 
 .button {
@@ -282,6 +338,18 @@
     -fx-background-color: #f3faf4;
 }
 
+/* Pseudo-classe criada no ClassificacaoController (PseudoClass.getPseudoClass("lider")):
+   destaca o 1º colocado e o artilheiro. Vem antes de :hover/:selected para não esconder a seleção. */
+.table-row-cell:lider {
+    -fx-background-color: #fff4cc;
+    -fx-border-color: -dourado;
+    -fx-border-width: 0 0 0 5;
+}
+
+.table-row-cell:lider .table-cell {
+    -fx-font-weight: bold;
+}
+
 .table-row-cell:hover {
     -fx-background-color: #dff0e3;
 }
@@ -310,6 +378,74 @@
     -fx-alignment: CENTER;
     -fx-font-weight: bold;
     -fx-text-fill: -verde;
+}
+
+/* placar do histórico: centralizado e em destaque */
+.table-cell.coluna-placar {
+    -fx-alignment: CENTER;
+    -fx-font-weight: bold;
+    -fx-text-fill: -verde-escuro;
+}
+
+/* ------------------------------------------------------------ listas */
+
+.list-view {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: -borda;
+    -fx-border-radius: 8;
+    -fx-padding: 2;
+}
+
+.list-cell {
+    -fx-background-color: white;
+    -fx-text-fill: -texto;
+    -fx-padding: 4 8 4 8;
+}
+
+.list-cell:odd {
+    -fx-background-color: #f3faf4;
+}
+
+.list-cell:selected {
+    -fx-background-color: -dourado;
+    -fx-font-weight: bold;
+}
+
+/* O valor exibido dentro do ComboBox também é uma list-cell: não deve herdar o destaque acima */
+.combo-box > .list-cell {
+    -fx-background-color: transparent;
+    -fx-font-weight: normal;
+}
+
+/* --------------------------------------------- diálogo de confirmação */
+
+/* O Alert tem a sua própria Scene: a Mensagem vincula este CSS nela e adiciona a classe "dialogo" */
+.dialogo {
+    -fx-background-color: white;
+    -fx-padding: 0;
+}
+
+.dialogo .header-panel {
+    -fx-background-color: -verde-escuro;
+    -fx-padding: 16 20 16 20;
+    -fx-border-color: -dourado;
+    -fx-border-width: 0 0 3 0;
+}
+
+.dialogo .header-panel .label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.dialogo > .content.label {
+    -fx-padding: 18 20 8 20;
+    -fx-text-fill: -texto;
+}
+
+.dialogo > .button-bar > .container {
+    -fx-padding: 8 20 16 20;
 }
 
 /* ------------------------------------------------------- mensagens */

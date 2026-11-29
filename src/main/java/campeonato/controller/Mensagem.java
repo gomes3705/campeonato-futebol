@@ -6,6 +6,7 @@ import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
 
 /**
@@ -47,6 +48,16 @@ final class Mensagem {
      * @return true se o usuário confirmou
      */
     static boolean confirmar(Node origem, String pergunta, String detalhe, String textoAcao) {
+        Alert alerta = criarConfirmacao(origem, pergunta, detalhe, textoAcao);
+        ButtonType botaoConfirmar = alerta.getButtonTypes().get(0);
+
+        // showAndWait() bloqueia até o usuário escolher; Optional fica vazio se ele fechar a janela
+        Optional<ButtonType> resposta = alerta.showAndWait();
+        return resposta.isPresent() && resposta.get() == botaoConfirmar;
+    }
+
+    /** Monta o Alert já com o visual do aplicativo (o primeiro botão é o de confirmar). */
+    static Alert criarConfirmacao(Node origem, String pergunta, String detalhe, String textoAcao) {
         ButtonType botaoConfirmar = new ButtonType(textoAcao, ButtonBar.ButtonData.OK_DONE);
         ButtonType botaoCancelar = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
 
@@ -54,9 +65,15 @@ final class Mensagem {
         alerta.initOwner(origem.getScene().getWindow());
         alerta.setTitle("Confirmação");
         alerta.setHeaderText(pergunta);
+        alerta.setGraphic(null);   // sem o ícone padrão de interrogação
 
-        // showAndWait() bloqueia até o usuário escolher; Optional fica vazio se ele fechar a janela
-        Optional<ButtonType> resposta = alerta.showAndWait();
-        return resposta.isPresent() && resposta.get() == botaoConfirmar;
+        // O Alert abre em outra janela (outra Scene), então o CSS precisa ser vinculado nela também.
+        // Reaproveitamos as folhas de estilo da tela que abriu o diálogo.
+        DialogPane painel = alerta.getDialogPane();
+        painel.getStylesheets().addAll(origem.getScene().getStylesheets());
+        painel.getStyleClass().add("dialogo");
+        painel.lookupButton(botaoConfirmar).getStyleClass().add("botao-perigo");
+        painel.lookupButton(botaoCancelar).getStyleClass().add("botao-secundario");
+        return alerta;
     }
 }

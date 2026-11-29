@@ -253,16 +253,16 @@ public class PartidasController {
         if (partida == null) {
             cbAutor.setItems(FXCollections.observableArrayList());
             lblSelecionada.setText("Nenhuma partida pendente.");
-            lblGolsCasa.setText("Gols do mandante");
-            lblGolsVisitante.setText("Gols do visitante");
+            lblGolsCasa.setText("Mandante");
+            lblGolsVisitante.setText("Visitante");
             return;
         }
-        lblSelecionada.setText("Próxima partida: " + partida);
+        lblSelecionada.setText("Próxima partida da fila (" + pendentes.size() + " pendente(s)):");
         // Possíveis autores: jogadores dos dois times
         ObservableList<Jogador> jogadores = FXCollections.observableArrayList(partida.getTimeCasa().getElenco());
         jogadores.addAll(partida.getTimeVisitante().getElenco());
         cbAutor.setItems(jogadores);
-        lblGolsCasa.setText("Gols do " + partida.getTimeCasa().getNome());
-        lblGolsVisitante.setText("Gols do " + partida.getTimeVisitante().getNome());
+        lblGolsCasa.setText(partida.getTimeCasa().getNome());
+        lblGolsVisitante.setText(partida.getTimeVisitante().getNome());
     }
 }
