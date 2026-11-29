@@ -43,8 +43,9 @@ public class Campeonato {
     // como o "desfazer" de um editor: push ao registrar, pop ao desfazer.
     private final Deque<Partida> pilhaResultados = new ArrayDeque<>();
 
-    // Set: confrontos já gerados (evita gerar o mesmo jogo duas vezes)
-    private final Set<String> confrontos = new HashSet<>();
+    // Set: confrontos já gerados (evita gerar o mesmo jogo duas vezes).
+    // Guarda objetos Confronto, que sobrescrevem equals() e hashCode().
+    private final Set<Confronto> confrontos = new HashSet<>();
 
     // ---------------------------------------------------------------- times
 
@@ -77,7 +78,7 @@ public class Campeonato {
         timesPorNome.put(chave(nome), time);
         time.getTecnico().setNome(nomeTecnicoValido);
         time.getTecnico().setIdade(idadeValida);
-        reconstruirConfrontos();
+        // O Set de confrontos não precisa ser refeito: o Confronto compara os times pelo objeto, não pelo nome
     }
 
     /** Um time que já disputou partidas não pode ser excluído, para não bagunçar a classificação. */
@@ -91,7 +92,7 @@ public class Campeonato {
         times.remove(time);
         timesPorNome.remove(chave(time.getNome()));
         partidasPendentes.removeIf(p -> p.envolve(time));
-        reconstruirConfrontos();
+        confrontos.removeIf(c -> c.envolve(time));
     }
 
     // -------------------------------------------------------------- partidas
@@ -107,7 +108,7 @@ public class Campeonato {
                 Time casa = times.get(i);
                 Time visitante = times.get(j);
                 // add() devolve false se o confronto já estava no Set
-                if (confrontos.add(chaveConfronto(casa, visitante))) {
+                if (confrontos.add(new Confronto(casa, visitante))) {
                     partidasPendentes.offer(new Partida(casa, visitante));
                     novos++;
                 }
@@ -290,26 +291,5 @@ public class Campeonato {
 
     private String chave(String nome) {
         return nome.trim().toLowerCase();
-    }
-
-    // O confronto A x B é o mesmo que B x A, então a chave não depende da ordem
-    private String chaveConfronto(Time a, Time b) {
-        String nomeA = chave(a.getNome());
-        String nomeB = chave(b.getNome());
-        if (nomeA.compareTo(nomeB) <= 0) {
-            return nomeA + "|" + nomeB;
-        }
-        return nomeB + "|" + nomeA;
-    }
-
-    // Refaz o Set depois que um time é renomeado ou excluído
-    private void reconstruirConfrontos() {
-        confrontos.clear();
-        for (Partida p : partidasPendentes) {
-            confrontos.add(chaveConfronto(p.getTimeCasa(), p.getTimeVisitante()));
-        }
-        for (Partida p : historico) {
-            confrontos.add(chaveConfronto(p.getTimeCasa(), p.getTimeVisitante()));
-        }
     }
 }

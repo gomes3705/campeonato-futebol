@@ -39,6 +39,7 @@ src/main/java/
     │   ├── Time.java                elenco e estatísticas
     │   ├── Partida.java             confronto entre dois times e autores dos gols
     │   ├── Artilheiro.java          linha da tabela de artilharia
+    │   ├── Confronto.java           par de times com equals()/hashCode() (usado no Set)
     │   ├── ClassificacaoComparator.java  implements Comparator<Time> (critério da tabela)
     │   └── Campeonato.java          coleções e regras do campeonato
     └── controller/                  → CONTROLLER (eventos, Model e atualização da tela)
@@ -76,7 +77,7 @@ src/main/resources/campeonato/
 | `Deque<Partida>` / `ArrayDeque` usada como **fila** | partidas pendentes (FIFO): `offer()` ao gerar, `peek()` para mostrar a próxima e `poll()` ao registrar; `offerFirst()` só ao desfazer |
 | `Deque<Partida>` / `ArrayDeque` usada como **pilha** | resultados registrados (LIFO): `push()` ao registrar, `pop()` ao desfazer, `peek()` para mostrar o último |
 | `List<Partida>` / `ArrayList` | histórico de partidas realizadas |
-| `Set<String>` / `HashSet` | confrontos já gerados (evita partidas duplicadas) |
+| `Set<Confronto>` / `HashSet` | confrontos já gerados (evita partidas duplicadas); `Confronto` sobrescreve `equals()` e `hashCode()` para que "A x B" e "B x A" sejam o mesmo elemento |
 | `Map<String, Time>` / `HashMap` | busca do time pelo nome (evita nomes repetidos) |
 | `Map<Jogador, Integer>` / `LinkedHashMap` | autores dos gols de cada partida, na ordem em que marcaram (`getOrDefault` para contar) |
 | `Map<Jogador, Integer>` / `HashMap` | artilharia: soma os gols de cada jogador em todas as partidas, percorrendo `keySet()` |

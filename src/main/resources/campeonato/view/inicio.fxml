@@ -34,6 +34,6 @@
         <Label styleClass="texto" text="2. Em Jogadores, monte o elenco de cada time."/>
         <Label styleClass="texto" text="3. Em Partidas, gere os confrontos e registre os resultados."/>
         <Label styleClass="texto" text="4. Em Classificação, acompanhe a tabela atualizada."/>
-        <Label styleClass="texto" text="Vitória vale 3 pontos, empate 1 e derrota 0. Desempate por saldo de gols."/>
+        <Label styleClass="texto" text="Vitória vale 3 pontos, empate 1 e derrota 0. Desempate: saldo de gols, gols pró e nome."/>
     </VBox>
 </VBox>
