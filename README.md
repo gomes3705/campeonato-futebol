@@ -9,7 +9,7 @@ Evolução do projeto em console da disciplina de Projeto de Programação. Agor
 - **Início**: menu de navegação e totais de times, jogadores, partidas realizadas e pendentes.
 - **Times**: cadastrar, editar, excluir e listar. Um time que já disputou partidas não pode ser excluído. Limite de 10 times e nomes únicos.
 - **Jogadores**: cadastrar jogadores e goleiros em um time, editar, remover e consultar o elenco (limite de 30). Não permite camisa repetida no mesmo time. Goleiros mantêm as defesas; jogadores, os gols (`+1 gol` / `+1 defesa`).
-- **Partidas**: gerar os confrontos (todos contra todos, turno único) sem repetir os já existentes, listar as pendentes na ordem de realização, registrar resultados e consultar o histórico. Uma partida só aceita resultado uma vez.
+- **Partidas**: gerar os confrontos (todos contra todos, turno único) sem repetir os já existentes, listar as pendentes na ordem de realização e registrar os resultados **na ordem da fila** (a primeira gerada é a primeira jogada), além de consultar o histórico. Uma partida só aceita resultado uma vez.
 - **Classificação**: tabela com pontos, jogos, vitórias, empates, derrotas, gols pró, gols contra e saldo de gols.
 
 ### Regras de pontuação (mantidas do projeto original)
@@ -69,7 +69,7 @@ src/main/resources/campeonato/
 | ------- | --- |
 | `ObservableList<Time>` (`FXCollections`) | times cadastrados, ligados às tabelas |
 | `ObservableList<Jogador>` | elenco de cada time (antes era um array de 30 posições) |
-| `Queue<Partida>` / `ArrayDeque` | partidas pendentes, na ordem de realização |
+| `Queue<Partida>` / `ArrayDeque` | partidas pendentes (FIFO): `offer()` ao gerar, `peek()` para mostrar a próxima e `poll()` ao registrar o resultado |
 | `List<Partida>` / `ArrayList` | histórico de partidas realizadas |
 | `Set<String>` / `HashSet` | confrontos já gerados (evita partidas duplicadas) |
 | `Map<String, Time>` / `HashMap` | busca do time pelo nome (evita nomes repetidos) |

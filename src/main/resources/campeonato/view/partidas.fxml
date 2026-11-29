@@ -27,8 +27,10 @@
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                 </columnResizePolicy>
                 <columns>
-                    <TableColumn prefWidth="200" fx:id="colPendCasa" text="Mandante"/>
-                    <TableColumn prefWidth="200" fx:id="colPendVisitante" text="Visitante"/>
+                    <TableColumn fx:id="colPendOrdem" text="Ordem" prefWidth="60" sortable="false"
+                                 styleClass="coluna-numero"/>
+                    <TableColumn prefWidth="200" fx:id="colPendCasa" text="Mandante" sortable="false"/>
+                    <TableColumn prefWidth="200" fx:id="colPendVisitante" text="Visitante" sortable="false"/>
                 </columns>
                 <placeholder>
                     <Label text="Nenhuma partida pendente. Use 'Gerar confrontos'."/>
@@ -36,7 +38,7 @@
             </TableView>
 
             <VBox styleClass="painel" spacing="8">
-                <Label styleClass="subtitulo" text="Registrar resultado"/>
+                <Label styleClass="subtitulo" text="Registrar resultado (ordem da fila)"/>
                 <Label fx:id="lblSelecionada" styleClass="destaque"/>
                 <HBox spacing="12">
                     <VBox spacing="6" HBox.hgrow="ALWAYS">

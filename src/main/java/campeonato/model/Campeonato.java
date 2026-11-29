@@ -108,16 +108,27 @@ public class Campeonato {
         return novos;
     }
 
-    /** Registra o resultado de uma partida pendente. Uma partida só aceita resultado uma vez. */
-    public void registrarResultado(Partida partida, int golsCasa, int golsVisitante) {
+    /** Próxima partida da fila, sem retirá-la (peek). Retorna null se a fila estiver vazia. */
+    public Partida getProximaPartida() {
+        return partidasPendentes.peek();
+    }
+
+    /**
+     * Registra o resultado da PRÓXIMA partida da fila (FIFO): a primeira gerada é a primeira jogada.
+     * Só mexe nas pontas da fila: peek() para olhar e poll() para retirar.
+     */
+    public Partida registrarResultado(int golsCasa, int golsVisitante) {
         if (golsCasa < 0 || golsVisitante < 0) {
             throw new IllegalArgumentException("O placar não pode ter gols negativos!");
         }
-        if (!partidasPendentes.remove(partida)) {
-            throw new IllegalStateException("O resultado desta partida já foi registrado!");
+        Partida proxima = partidasPendentes.peek();
+        if (proxima == null) {
+            throw new IllegalStateException("Não há partidas pendentes!");
         }
-        partida.finalizar(golsCasa, golsVisitante);
-        historico.add(partida);
+        proxima.finalizar(golsCasa, golsVisitante);
+        partidasPendentes.poll();   // só sai da fila depois que o placar foi aceito
+        historico.add(proxima);
+        return proxima;
     }
 
     /** Cópia das partidas pendentes, na ordem de realização. */

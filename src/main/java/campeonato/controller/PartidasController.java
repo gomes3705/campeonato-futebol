@@ -4,6 +4,7 @@ import campeonato.model.Campeonato;
 import campeonato.model.Partida;
 import campeonato.model.Time;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -52,6 +53,9 @@ public class PartidasController {
     private TableView<Partida> tabelaPendentes;
 
     @FXML
+    private TableColumn<Partida, Number> colPendOrdem;
+
+    @FXML
     private TableColumn<Partida, Time> colPendCasa;
 
     @FXML
@@ -77,6 +81,8 @@ public class PartidasController {
 
     @FXML
     private void initialize() {
+        // Posição na fila: 1 é a próxima partida a ser jogada
+        colPendOrdem.setCellValueFactory(dados -> new SimpleIntegerProperty(pendentes.indexOf(dados.getValue()) + 1));
         // O Time é exibido pelo nome (toString)
         colPendCasa.setCellValueFactory(new PropertyValueFactory<>("timeCasa"));
         colPendVisitante.setCellValueFactory(new PropertyValueFactory<>("timeVisitante"));
@@ -90,9 +96,10 @@ public class PartidasController {
         lblPendentes.textProperty().bind(Bindings.size(pendentes).asString("Pendentes: %d"));
         lblRealizadas.textProperty().bind(Bindings.size(realizadas).asString("Realizadas: %d"));
 
-        btnRegistrar.disableProperty().bind(tabelaPendentes.getSelectionModel().selectedItemProperty().isNull());
-        tabelaPendentes.getSelectionModel().selectedItemProperty()
-                .addListener((obs, antigo, novo) -> mostrarSelecionada(novo));
+        // A fila não permite escolher uma partida do meio: a tabela só mostra a ordem
+        tabelaPendentes.setSelectionModel(null);
+        tabelaPendentes.setFocusTraversable(false);
+        btnRegistrar.disableProperty().bind(Bindings.isEmpty(pendentes));
     }
 
     public void setCampeonato(Campeonato campeonato) {
@@ -117,11 +124,10 @@ public class PartidasController {
 
     @FXML
     private void registrarResultado() {
-        Partida partida = tabelaPendentes.getSelectionModel().getSelectedItem();
         try {
             int golsCasa = Integer.parseInt(txtGolsCasa.getText().trim());
             int golsVisitante = Integer.parseInt(txtGolsVisitante.getText().trim());
-            campeonato.registrarResultado(partida, golsCasa, golsVisitante);
+            Partida partida = campeonato.registrarResultado(golsCasa, golsVisitante);
 
             txtGolsCasa.clear();
             txtGolsVisitante.clear();
@@ -138,18 +144,18 @@ public class PartidasController {
     private void atualizarListas() {
         pendentes.setAll(campeonato.getPartidasPendentes());
         realizadas.setAll(campeonato.getHistorico());
-        tabelaPendentes.getSelectionModel().selectFirst();
-        mostrarSelecionada(tabelaPendentes.getSelectionModel().getSelectedItem());
+        tabelaPendentes.refresh();   // recalcula a coluna de ordem
+        mostrarProxima(campeonato.getProximaPartida());
     }
 
-    private void mostrarSelecionada(Partida partida) {
+    private void mostrarProxima(Partida partida) {
         if (partida == null) {
             lblSelecionada.setText("Nenhuma partida pendente.");
             lblGolsCasa.setText("Gols do mandante");
             lblGolsVisitante.setText("Gols do visitante");
             return;
         }
-        lblSelecionada.setText(partida.toString());
+        lblSelecionada.setText("Próxima partida: " + partida);
         lblGolsCasa.setText("Gols do " + partida.getTimeCasa().getNome());
         lblGolsVisitante.setText("Gols do " + partida.getTimeVisitante().getNome());
     }
