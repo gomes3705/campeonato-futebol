@@ -58,9 +58,6 @@ public class JogadoresController {
     private Button btnExcluir;
 
     @FXML
-    private Button btnGol;
-
-    @FXML
     private Button btnDefesa;
 
     @FXML
@@ -130,7 +127,6 @@ public class JogadoresController {
         btnCadastrar.disableProperty().bind(cbTime.valueProperty().isNull());
         btnSalvar.disableProperty().bind(semSelecao);
         btnExcluir.disableProperty().bind(semSelecao);
-        btnGol.disableProperty().bind(semSelecao);
         btnDefesa.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> !(tabelaElenco.getSelectionModel().getSelectedItem() instanceof Goleiro),
                 tabelaElenco.getSelectionModel().selectedItemProperty()));
@@ -208,14 +204,6 @@ public class JogadoresController {
         cbTime.getValue().removerJogador(selecionado);
         limparCampos();
         Mensagem.sucesso(lblMensagem, "Jogador removido do elenco!");
-    }
-
-    @FXML
-    private void registrarGol() {
-        Jogador selecionado = tabelaElenco.getSelectionModel().getSelectedItem();
-        selecionado.marcarGol();
-        tabelaElenco.refresh();
-        lblDetalhe.setText(selecionado.apresentar());
     }
 
     @FXML

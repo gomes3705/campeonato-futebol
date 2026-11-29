@@ -1,6 +1,7 @@
 package campeonato.controller;
 
 import campeonato.model.Campeonato;
+import campeonato.model.Jogador;
 import campeonato.model.Partida;
 import campeonato.model.Time;
 import javafx.beans.binding.Bindings;
@@ -9,14 +10,19 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.control.cell.TextFieldListCell;
+import javafx.util.StringConverter;
 
 /**
- * Controller das partidas: gerar confrontos, registrar resultados e consultar o histórico.
+ * Controller das partidas: gerar confrontos, registrar resultados (com os autores dos gols)
+ * e consultar o histórico.
  *
  * @author Gabriel Gomes, Lyan Gabriel e Vitor Marcelo
  */
@@ -42,6 +48,18 @@ public class PartidasController {
 
     @FXML
     private TextField txtGolsVisitante;
+
+    @FXML
+    private ComboBox<Jogador> cbAutor;
+
+    @FXML
+    private Button btnAdicionarGol;
+
+    @FXML
+    private ListView<Jogador> listaAutores;
+
+    @FXML
+    private Button btnRemoverGol;
 
     @FXML
     private Button btnRegistrar;
@@ -73,9 +91,15 @@ public class PartidasController {
     @FXML
     private TableColumn<Partida, Time> colHistVisitante;
 
+    @FXML
+    private TableColumn<Partida, String> colHistAutores;
+
     // Listas exibidas nas tabelas (cópias das coleções do Campeonato, recarregadas a cada mudança)
     private final ObservableList<Partida> pendentes = FXCollections.observableArrayList();
     private final ObservableList<Partida> realizadas = FXCollections.observableArrayList();
+
+    // Autores dos gols da próxima partida: um item por gol (o mesmo jogador pode repetir)
+    private final ObservableList<Jogador> autores = FXCollections.observableArrayList();
 
     private Campeonato campeonato;
 
@@ -89,6 +113,26 @@ public class PartidasController {
         colHistCasa.setCellValueFactory(new PropertyValueFactory<>("timeCasa"));
         colHistPlacar.setCellValueFactory(new PropertyValueFactory<>("placar"));
         colHistVisitante.setCellValueFactory(new PropertyValueFactory<>("timeVisitante"));
+        colHistAutores.setCellValueFactory(new PropertyValueFactory<>("autoresTexto"));
+
+        // O jogador aparece como "Nome (Time)" no ComboBox e na lista de autores
+        StringConverter<Jogador> conversor = new StringConverter<>() {
+            @Override
+            public String toString(Jogador jogador) {
+                return jogador == null ? "" : jogador.getNome() + " (" + nomeDoTime(jogador) + ")";
+            }
+
+            @Override
+            public Jogador fromString(String texto) {
+                return null;   // o ComboBox não é editável
+            }
+        };
+        cbAutor.setConverter(conversor);
+        listaAutores.setCellFactory(TextFieldListCell.forListView(conversor));
+        listaAutores.setItems(autores);
+
+        btnAdicionarGol.disableProperty().bind(cbAutor.valueProperty().isNull());
+        btnRemoverGol.disableProperty().bind(listaAutores.getSelectionModel().selectedItemProperty().isNull());
 
         tabelaPendentes.setItems(pendentes);
         tabelaHistorico.setItems(realizadas);
@@ -127,7 +171,7 @@ public class PartidasController {
         try {
             int golsCasa = Integer.parseInt(txtGolsCasa.getText().trim());
             int golsVisitante = Integer.parseInt(txtGolsVisitante.getText().trim());
-            Partida partida = campeonato.registrarResultado(golsCasa, golsVisitante);
+            Partida partida = campeonato.registrarResultado(golsCasa, golsVisitante, autores);
 
             txtGolsCasa.clear();
             txtGolsVisitante.clear();
@@ -140,6 +184,27 @@ public class PartidasController {
         }
     }
 
+    @FXML
+    private void adicionarAutor() {
+        autores.add(cbAutor.getValue());
+        Mensagem.limpar(lblMensagem);
+    }
+
+    @FXML
+    private void removerAutor() {
+        // remove só o gol selecionado (pela posição), não todos os gols do jogador
+        autores.remove(listaAutores.getSelectionModel().getSelectedIndex());
+    }
+
+    private String nomeDoTime(Jogador jogador) {
+        for (Time time : campeonato.getTimes()) {
+            if (time.getElenco().contains(jogador)) {
+                return time.getNome();
+            }
+        }
+        return "?";
+    }
+
     // Recarrega as tabelas a partir do Campeonato; a primeira da fila é a próxima partida
     private void atualizarListas() {
         pendentes.setAll(campeonato.getPartidasPendentes());
@@ -149,13 +214,20 @@ public class PartidasController {
     }
 
     private void mostrarProxima(Partida partida) {
+        autores.clear();
+        cbAutor.setValue(null);
         if (partida == null) {
+            cbAutor.setItems(FXCollections.observableArrayList());
             lblSelecionada.setText("Nenhuma partida pendente.");
             lblGolsCasa.setText("Gols do mandante");
             lblGolsVisitante.setText("Gols do visitante");
             return;
         }
         lblSelecionada.setText("Próxima partida: " + partida);
+        // Possíveis autores: jogadores dos dois times
+        ObservableList<Jogador> jogadores = FXCollections.observableArrayList(partida.getTimeCasa().getElenco());
+        jogadores.addAll(partida.getTimeVisitante().getElenco());
+        cbAutor.setItems(jogadores);
         lblGolsCasa.setText("Gols do " + partida.getTimeCasa().getNome());
         lblGolsVisitante.setText("Gols do " + partida.getTimeVisitante().getNome());
     }

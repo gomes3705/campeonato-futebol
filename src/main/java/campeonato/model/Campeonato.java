@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
@@ -118,6 +119,15 @@ public class Campeonato {
      * Só mexe nas pontas da fila: peek() para olhar e poll() para retirar.
      */
     public Partida registrarResultado(int golsCasa, int golsVisitante) {
+        return registrarResultado(golsCasa, golsVisitante, new ArrayList<>());
+    }
+
+    /**
+     * Registra o resultado da próxima partida e os autores dos gols.
+     * A lista de autores pode ter o mesmo jogador repetido (um item por gol) e pode ser menor
+     * que o placar (gol contra ou autor não cadastrado), mas nunca maior.
+     */
+    public Partida registrarResultado(int golsCasa, int golsVisitante, List<Jogador> autores) {
         if (golsCasa < 0 || golsVisitante < 0) {
             throw new IllegalArgumentException("O placar não pode ter gols negativos!");
         }
@@ -125,10 +135,44 @@ public class Campeonato {
         if (proxima == null) {
             throw new IllegalStateException("Não há partidas pendentes!");
         }
+
+        // Conta os gols de cada autor (padrão "contar coisas" com getOrDefault)
+        Map<Jogador, Integer> golsPorJogador = new LinkedHashMap<>();
+        int autoresCasa = 0;
+        int autoresVisitante = 0;
+        for (Jogador autor : autores) {
+            if (proxima.getTimeCasa().getElenco().contains(autor)) {
+                autoresCasa++;
+            } else if (proxima.getTimeVisitante().getElenco().contains(autor)) {
+                autoresVisitante++;
+            } else {
+                throw new IllegalArgumentException(autor.getNome() + " não joga em nenhum dos times da partida!");
+            }
+            golsPorJogador.put(autor, golsPorJogador.getOrDefault(autor, 0) + 1);
+        }
+        validarAutores(proxima.getTimeCasa(), autoresCasa, golsCasa);
+        validarAutores(proxima.getTimeVisitante(), autoresVisitante, golsVisitante);
+
+        // Tudo validado: agora sim altera o estado
         proxima.finalizar(golsCasa, golsVisitante);
         partidasPendentes.poll();   // só sai da fila depois que o placar foi aceito
         historico.add(proxima);
+        for (Map.Entry<Jogador, Integer> entrada : golsPorJogador.entrySet()) {
+            // SOBRECARGA: um gol usa registrarGol(jogador); mais de um, registrarGol(jogador, quantidade)
+            if (entrada.getValue() == 1) {
+                proxima.registrarGol(entrada.getKey());
+            } else {
+                proxima.registrarGol(entrada.getKey(), entrada.getValue());
+            }
+        }
         return proxima;
+    }
+
+    private void validarAutores(Time time, int autores, int gols) {
+        if (autores > gols) {
+            throw new IllegalArgumentException("Foram informados " + autores + " gol(s) para o " + time.getNome()
+                    + ", mas o placar dele é " + gols + "!");
+        }
     }
 
     /** Cópia das partidas pendentes, na ordem de realização. */
@@ -154,6 +198,45 @@ public class Campeonato {
             return Integer.compare(b.getSaldoGols(), a.getSaldoGols());
         });
         return tabela;
+    }
+
+    /**
+     * Artilharia montada a partir do histórico: soma os gols de cada jogador em todas as partidas.
+     * Ordem: mais gols primeiro; empate, ordem alfabética.
+     */
+    public List<Artilheiro> getArtilharia() {
+        // Map: jogador -> total de gols no campeonato
+        Map<Jogador, Integer> totalPorJogador = new HashMap<>();
+        for (Partida partida : historico) {
+            Map<Jogador, Integer> golsDaPartida = partida.getAutoresGols();
+            for (Jogador jogador : golsDaPartida.keySet()) {
+                int atual = totalPorJogador.getOrDefault(jogador, 0);
+                totalPorJogador.put(jogador, atual + golsDaPartida.get(jogador));
+            }
+        }
+
+        List<Artilheiro> artilharia = new ArrayList<>();
+        for (Jogador jogador : totalPorJogador.keySet()) {
+            artilharia.add(new Artilheiro(jogador, nomeDoTime(jogador), totalPorJogador.get(jogador)));
+        }
+        artilharia.sort((a, b) -> {
+            int porGols = Integer.compare(b.getGols(), a.getGols());
+            if (porGols != 0) {
+                return porGols;
+            }
+            return a.getNome().compareToIgnoreCase(b.getNome());
+        });
+        return artilharia;
+    }
+
+    // Procura em qual elenco o jogador está (ele pode ter sido removido depois de marcar)
+    private String nomeDoTime(Jogador jogador) {
+        for (Time time : times) {
+            if (time.getElenco().contains(jogador)) {
+                return time.getNome();
+            }
+        }
+        return "(fora do elenco)";
     }
 
     // ----------------------------------------------------------------- totais

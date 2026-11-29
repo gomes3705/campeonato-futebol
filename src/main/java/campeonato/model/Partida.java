@@ -1,5 +1,10 @@
 package campeonato.model;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
  * Confronto entre dois times. Nasce pendente e passa a "realizada" quando o resultado é registrado.
  *
@@ -12,6 +17,10 @@ public class Partida {
     private int golsCasa;
     private int golsVisitante;
     private boolean realizada;
+
+    // Map: autor do gol -> quantos gols fez NESTA partida.
+    // LinkedHashMap mantém a ordem de chegada (quem marcou primeiro aparece primeiro).
+    private final Map<Jogador, Integer> autoresGols = new LinkedHashMap<>();
 
     // CONSTRUTOR
     public Partida(Time timeCasa, Time timeVisitante) {
@@ -30,9 +39,35 @@ public class Partida {
 
     // SOBRECARGA
     public void registrarGol(Jogador jogador, int quantidadeDeGols) {
+        if (!realizada) {
+            throw new IllegalStateException("Registre o placar antes dos autores dos gols!");
+        }
+        if (!timeCasa.getElenco().contains(jogador) && !timeVisitante.getElenco().contains(jogador)) {
+            throw new IllegalArgumentException(jogador.getNome() + " não joga em nenhum dos times da partida!");
+        }
+        if (quantidadeDeGols <= 0) {
+            throw new IllegalArgumentException("A quantidade de gols deve ser maior que zero!");
+        }
+        // getOrDefault: se o jogador ainda não marcou nesta partida, começa do 0
+        autoresGols.put(jogador, autoresGols.getOrDefault(jogador, 0) + quantidadeDeGols);
         for (int i = 0; i < quantidadeDeGols; i++) {
             jogador.marcarGol();
         }
+    }
+
+    /** Cópia do mapa autor -> gols desta partida. */
+    public Map<Jogador, Integer> getAutoresGols() {
+        return new LinkedHashMap<>(autoresGols);
+    }
+
+    /** Texto com os autores, ex.: "Pedro (2), Lucas". Percorre o Map pelas chaves (keySet). */
+    public String getAutoresTexto() {
+        List<String> partes = new ArrayList<>();
+        for (Jogador jogador : autoresGols.keySet()) {
+            int gols = autoresGols.get(jogador);
+            partes.add(gols > 1 ? jogador.getNome() + " (" + gols + ")" : jogador.getNome());
+        }
+        return partes.isEmpty() ? "-" : String.join(", ", partes);
     }
 
     /** Registra o placar e atualiza as estatísticas dos dois times. Só pode ser feito uma vez. */

@@ -8,9 +8,9 @@ Evolução do projeto em console da disciplina de Projeto de Programação. Agor
 
 - **Início**: menu de navegação e totais de times, jogadores, partidas realizadas e pendentes.
 - **Times**: cadastrar, editar, excluir e listar. Um time que já disputou partidas não pode ser excluído. Limite de 10 times e nomes únicos.
-- **Jogadores**: cadastrar jogadores e goleiros em um time, editar, remover e consultar o elenco (limite de 30). Não permite camisa repetida no mesmo time. Goleiros mantêm as defesas; jogadores, os gols (`+1 gol` / `+1 defesa`).
-- **Partidas**: gerar os confrontos (todos contra todos, turno único) sem repetir os já existentes, listar as pendentes na ordem de realização e registrar os resultados **na ordem da fila** (a primeira gerada é a primeira jogada), além de consultar o histórico. Uma partida só aceita resultado uma vez.
-- **Classificação**: tabela com pontos, jogos, vitórias, empates, derrotas, gols pró, gols contra e saldo de gols.
+- **Jogadores**: cadastrar jogadores e goleiros em um time, editar, remover e consultar o elenco (limite de 30). Não permite camisa repetida no mesmo time. Goleiros registram defesas (`+1 defesa`); os gols de cada jogador vêm das partidas.
+- **Partidas**: gerar os confrontos (todos contra todos, turno único) sem repetir os já existentes, listar as pendentes na ordem de realização e registrar os resultados **na ordem da fila** (a primeira gerada é a primeira jogada), informando também os **autores dos gols** (opcional; não pode passar do placar de cada time), além de consultar o histórico com os autores. Uma partida só aceita resultado uma vez.
+- **Classificação**: tabela com pontos, jogos, vitórias, empates, derrotas, gols pró, gols contra e saldo de gols, e a **artilharia** (jogadores com mais gols nas partidas).
 
 ### Regras de pontuação (mantidas do projeto original)
 
@@ -35,7 +35,8 @@ src/main/java/
     │   ├── Goleiro.java             extends Jogador
     │   ├── Tecnico.java             extends Pessoa
     │   ├── Time.java                elenco e estatísticas
-    │   ├── Partida.java             confronto entre dois times
+    │   ├── Partida.java             confronto entre dois times e autores dos gols
+    │   ├── Artilheiro.java          linha da tabela de artilharia
     │   └── Campeonato.java          coleções e regras do campeonato
     └── controller/                  → CONTROLLER (eventos, Model e atualização da tela)
         ├── PrincipalController.java     menu e navegação entre telas
@@ -73,8 +74,10 @@ src/main/resources/campeonato/
 | `List<Partida>` / `ArrayList` | histórico de partidas realizadas |
 | `Set<String>` / `HashSet` | confrontos já gerados (evita partidas duplicadas) |
 | `Map<String, Time>` / `HashMap` | busca do time pelo nome (evita nomes repetidos) |
+| `Map<Jogador, Integer>` / `LinkedHashMap` | autores dos gols de cada partida, na ordem em que marcaram (`getOrDefault` para contar) |
+| `Map<Jogador, Integer>` / `HashMap` | artilharia: soma os gols de cada jogador em todas as partidas, percorrendo `keySet()` |
 
-**POO (mantida do projeto original)**: abstração (`Pessoa`), herança em dois níveis (`Goleiro` → `Jogador` → `Pessoa`), encapsulamento, polimorfismo (`apresentar()` e `getTipo()` sobrescritos) e sobrecarga (`Partida.registrarGol`).
+**POO (mantida do projeto original)**: abstração (`Pessoa`), herança em dois níveis (`Goleiro` → `Jogador` → `Pessoa`), encapsulamento, polimorfismo (`apresentar()` e `getTipo()` sobrescritos) e sobrecarga (`Partida.registrarGol(jogador)` e `registrarGol(jogador, quantidade)`, usadas ao registrar os autores dos gols).
 
 ## Como executar
 

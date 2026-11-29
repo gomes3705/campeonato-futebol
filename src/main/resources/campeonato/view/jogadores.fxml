@@ -78,7 +78,6 @@
             </TableView>
             <Label fx:id="lblDetalhe" styleClass="texto" wrapText="true"/>
             <HBox spacing="8">
-                <Button fx:id="btnGol" text="+1 gol" onAction="#registrarGol"/>
                 <Button fx:id="btnDefesa" text="+1 defesa" onAction="#registrarDefesa"/>
             </HBox>
         </VBox>

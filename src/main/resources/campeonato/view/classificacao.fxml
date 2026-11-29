@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Tabela de classificação -->
@@ -10,26 +11,47 @@
       fx:controller="campeonato.controller.ClassificacaoController" styleClass="tela" spacing="16">
     <Label styleClass="titulo" text="Classificação"/>
 
-    <TableView fx:id="tabelaClassificacao" VBox.vgrow="ALWAYS">
-        <columnResizePolicy>
-            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-        </columnResizePolicy>
-        <columns>
-            <TableColumn fx:id="colPosicao" text="#" prefWidth="50" styleClass="coluna-numero" sortable="false"/>
-            <TableColumn prefWidth="200" fx:id="colTime" text="Time" sortable="false"/>
-            <TableColumn fx:id="colPontos" text="Pts" styleClass="coluna-pontos" prefWidth="70" sortable="false"/>
-            <TableColumn fx:id="colJogos" text="J" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
-            <TableColumn fx:id="colVitorias" text="V" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
-            <TableColumn fx:id="colEmpates" text="E" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
-            <TableColumn fx:id="colDerrotas" text="D" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
-            <TableColumn fx:id="colGolsPro" text="GP" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
-            <TableColumn fx:id="colGolsContra" text="GC" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
-            <TableColumn fx:id="colSaldo" text="SG" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
-        </columns>
-        <placeholder>
-            <Label text="Nenhum time cadastrado."/>
-        </placeholder>
-    </TableView>
+    <HBox spacing="20" VBox.vgrow="ALWAYS">
+        <TableView fx:id="tabelaClassificacao" HBox.hgrow="ALWAYS">
+            <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+            </columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="colPosicao" text="#" prefWidth="50" styleClass="coluna-numero" sortable="false"/>
+                <TableColumn prefWidth="200" fx:id="colTime" text="Time" sortable="false"/>
+                <TableColumn fx:id="colPontos" text="Pts" styleClass="coluna-pontos" prefWidth="70" sortable="false"/>
+                <TableColumn fx:id="colJogos" text="J" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
+                <TableColumn fx:id="colVitorias" text="V" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
+                <TableColumn fx:id="colEmpates" text="E" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
+                <TableColumn fx:id="colDerrotas" text="D" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
+                <TableColumn fx:id="colGolsPro" text="GP" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
+                <TableColumn fx:id="colGolsContra" text="GC" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
+                <TableColumn fx:id="colSaldo" text="SG" prefWidth="60" styleClass="coluna-numero" sortable="false"/>
+            </columns>
+            <placeholder>
+                <Label text="Nenhum time cadastrado."/>
+            </placeholder>
+        </TableView>
+
+        <!-- Artilharia: gols registrados nas partidas -->
+        <VBox spacing="8" prefWidth="330" minWidth="300">
+            <Label styleClass="subtitulo" text="Artilharia"/>
+            <TableView fx:id="tabelaArtilharia" VBox.vgrow="ALWAYS">
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+                <columns>
+                    <TableColumn fx:id="colArtPosicao" text="#" prefWidth="40" styleClass="coluna-numero" sortable="false"/>
+                    <TableColumn fx:id="colArtNome" text="Jogador" prefWidth="130" sortable="false"/>
+                    <TableColumn fx:id="colArtTime" text="Time" prefWidth="100" sortable="false"/>
+                    <TableColumn fx:id="colArtGols" text="Gols" prefWidth="55" styleClass="coluna-pontos" sortable="false"/>
+                </columns>
+                <placeholder>
+                    <Label text="Nenhum gol registrado nas partidas." wrapText="true"/>
+                </placeholder>
+            </TableView>
+        </VBox>
+    </HBox>
 
     <Label styleClass="texto"
            text="J: jogos | V: vitórias | E: empates | D: derrotas | GP: gols pró | GC: gols contra | SG: saldo de gols. Ordem: pontos e, em caso de empate, saldo de gols."
