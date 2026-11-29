@@ -55,6 +55,9 @@ src/main/resources/campeonato/
 │   ├── principal.fxml  inicio.fxml  times.fxml
 │   └── jogadores.fxml  partidas.fxml  classificacao.fxml
 └── css/style.css                    → CSS (visual separado da estrutura e da lógica)
+src/test/java/campeonato/            → TESTES (JUnit 5)
+├── model/CampeonatoTest.java        regras de negócio, sem abrir janela
+└── InterfaceTest.java               abre o aplicativo e usa as telas como um usuário
 ```
 
 ## Conteúdos utilizados
@@ -101,6 +104,33 @@ Alternativa pelo terminal (com Maven instalado):
 ```bash
 mvn clean javafx:run
 ```
+
+## Como rodar os testes
+
+Os testes usam **JUnit 5**, que o Maven baixa sozinho (só é usado nos testes, não entra no aplicativo). São 26 testes em duas classes:
+
+| Classe | O que testa | Abre janela? |
+| ------ | ----------- | :----------: |
+| `CampeonatoTest` (20 testes) | Regras do Model: nomes e limites (idade 14–80, camisa 1–99, 10 times), fila de partidas (FIFO), autores dos gols e artilharia (`Map`), classificação e desempate (`Comparator`), desfazer resultado (pilha LIFO) e `Confronto` (`equals`/`hashCode`). | Não |
+| `InterfaceTest` (6 passos em ordem) | Abre o aplicativo e o usa como um usuário: navega pelo menu, digita nos campos (inclusive letras nos campos numéricos), clica nos botões e responde aos diálogos de confirmação (Cancelar e confirmar). Confere as mensagens, as tabelas, o destaque do líder e os cartões do Início. | Sim, por uns 5 segundos |
+
+**No IntelliJ**
+
+- Todos os testes: clique com o botão direito na pasta `src/test/java` → **Run 'All Tests'**.
+- Uma classe ou um teste só: abra o arquivo e clique no ▶ verde ao lado do nome da classe ou do método.
+- O resultado aparece na aba **Run**, com cada teste em verde (passou) ou vermelho (falhou).
+
+**Pelo terminal** (com Maven instalado)
+
+```bash
+mvn test                          # todos os testes
+mvn test -Dtest=CampeonatoTest    # só as regras de negócio (rápido, sem janela)
+mvn test -Dtest=InterfaceTest     # só o teste da interface
+```
+
+No fim aparece `Tests run: 26, Failures: 0, Errors: 0` e `BUILD SUCCESS`. Se algo falhar, o detalhe fica em `target/surefire-reports/`.
+
+> Durante o `InterfaceTest` não clique na janela do aplicativo nem nos diálogos que aparecem: o teste está controlando a tela e responde a eles sozinho.
 
 ## Autores
 
