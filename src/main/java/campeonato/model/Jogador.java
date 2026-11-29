@@ -7,6 +7,9 @@ package campeonato.model;
  */
 public class Jogador extends Pessoa {
 
+    public static final int CAMISA_MINIMA = 1;
+    public static final int CAMISA_MAXIMA = 99;
+
     // ENCAPSULAMENTO
     private String posicao;
     private int numeroCamisa;
@@ -63,8 +66,9 @@ public class Jogador extends Pessoa {
     }
 
     public static int validarNumeroCamisa(int numeroCamisa) {
-        if (numeroCamisa <= 0) {
-            throw new IllegalArgumentException("O número da camisa deve ser maior que zero!");
+        if (numeroCamisa < CAMISA_MINIMA || numeroCamisa > CAMISA_MAXIMA) {
+            throw new IllegalArgumentException(
+                    "O número da camisa deve estar entre " + CAMISA_MINIMA + " e " + CAMISA_MAXIMA + "!");
         }
         return numeroCamisa;
     }

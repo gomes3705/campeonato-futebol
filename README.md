@@ -7,8 +7,8 @@ Evolução do projeto em console da disciplina de Projeto de Programação. Agor
 ## Funcionalidades
 
 - **Início**: menu de navegação e totais de times, jogadores, partidas realizadas e pendentes.
-- **Times**: cadastrar, editar, excluir e listar. Um time que já disputou partidas não pode ser excluído. Limite de 10 times e nomes únicos.
-- **Jogadores**: cadastrar jogadores e goleiros em um time, editar, remover e consultar o elenco (limite de 30). Não permite camisa repetida no mesmo time. Goleiros registram defesas (`+1 defesa`); os gols de cada jogador vêm das partidas.
+- **Times**: cadastrar, editar, excluir e listar. Um time que já disputou partidas não pode ser excluído. Limite de 10 times e nomes únicos. Pede confirmação antes de excluir.
+- **Jogadores**: cadastrar jogadores e goleiros em um time, editar, remover e consultar o elenco (limite de 30). Não permite camisa repetida no mesmo time. Idade de 14 a 80 anos e camisa de 1 a 99. Goleiros registram defesas (`+1 defesa`); os gols de cada jogador vêm das partidas.
 - **Partidas**: gerar os confrontos (todos contra todos, turno único) sem repetir os já existentes, listar as pendentes na ordem de realização e registrar os resultados **na ordem da fila** (a primeira gerada é a primeira jogada), informando também os **autores dos gols** (opcional; não pode passar do placar de cada time), além de consultar o histórico com os autores e **desfazer o último resultado** (a partida volta a ser a próxima da fila). Uma partida só aceita resultado uma vez.
 - **Classificação**: tabela com pontos, jogos, vitórias, empates, derrotas, gols pró, gols contra e saldo de gols, e a **artilharia** (jogadores com mais gols nas partidas).
 
@@ -65,6 +65,8 @@ src/main/resources/campeonato/
 - Arquivos FXML com `fx:controller`, `fx:id` e `onAction`; campos e métodos ligados por `@FXML`; método `initialize()`.
 - `ObservableList` e `FXCollections` ligados à `TableView`/`TableColumn` e ao `ComboBox`.
 - JavaFX Properties em `Time` (pontos, vitórias, gols...) e **Property Binding** (totais, botões habilitados conforme a seleção, contador do elenco).
+- `Alert` de confirmação (com botões personalizados e `showAndWait()`) antes de excluir time, remover jogador e desfazer resultado.
+- `TextFormatter` nos campos numéricos (idade, camisa e gols): só aceitam dígitos.
 - Layouts `BorderPane`, `VBox`, `HBox`, `StackPane`; componentes `Button`, `ToggleButton`, `Label`, `TextField`, `ComboBox`, `TableView`.
 - CSS externo vinculado com `scene.getStylesheets().add(...)`: seletores `.root`, por classe e por ID, pseudo-classes `:hover`, `:focused`, `:pressed` e `:selected`, propriedades `-fx-*`, cores, fontes, bordas e cantos arredondados.
 

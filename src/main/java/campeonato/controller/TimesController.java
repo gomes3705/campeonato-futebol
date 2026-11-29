@@ -61,6 +61,8 @@ public class TimesController {
         colJogadores.setCellValueFactory(dados -> Bindings.size(dados.getValue().getElenco()));
         colPontos.setCellValueFactory(new PropertyValueFactory<>("pontos"));
 
+        Campos.somenteNumeros(txtIdadeTecnico, 2);
+
         // Ao selecionar um time, o formulário é preenchido para edição
         tabelaTimes.getSelectionModel().selectedItemProperty()
                 .addListener((obs, antigo, novo) -> preencherFormulario(novo));
@@ -83,7 +85,7 @@ public class TimesController {
             limparCampos();
             Mensagem.sucesso(lblMensagem, "Time cadastrado!");
         } catch (NumberFormatException e) {
-            Mensagem.erro(lblMensagem, "Informe a idade do técnico com um número inteiro!");
+            Mensagem.erro(lblMensagem, "Preencha a idade do técnico!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             Mensagem.erro(lblMensagem, e.getMessage());
         }
@@ -98,7 +100,7 @@ public class TimesController {
             tabelaTimes.refresh();
             Mensagem.sucesso(lblMensagem, "Time atualizado!");
         } catch (NumberFormatException e) {
-            Mensagem.erro(lblMensagem, "Informe a idade do técnico com um número inteiro!");
+            Mensagem.erro(lblMensagem, "Preencha a idade do técnico!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             Mensagem.erro(lblMensagem, e.getMessage());
         }
@@ -107,6 +109,11 @@ public class TimesController {
     @FXML
     private void excluir() {
         Time selecionado = tabelaTimes.getSelectionModel().getSelectedItem();
+        boolean confirmou = Mensagem.confirmar(tabelaTimes, "Excluir o time " + selecionado.getNome() + "?",
+                "O elenco e as partidas pendentes deste time também serão removidos.", "Excluir");
+        if (!confirmou) {
+            return;
+        }
         try {
             campeonato.excluirTime(selecionado);
             limparCampos();

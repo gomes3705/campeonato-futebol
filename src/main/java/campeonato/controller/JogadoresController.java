@@ -105,6 +105,9 @@ public class JogadoresController {
             return new SimpleStringProperty("-");
         });
 
+        Campos.somenteNumeros(txtIdade, 2);
+        Campos.somenteNumeros(txtCamisa, 2);
+
         cbTipo.setItems(FXCollections.observableArrayList("Jogador", "Goleiro"));
         cbTipo.setValue("Jogador");
 
@@ -174,7 +177,7 @@ public class JogadoresController {
             limparCampos();
             Mensagem.sucesso(lblMensagem, "Jogador cadastrado!");
         } catch (NumberFormatException e) {
-            Mensagem.erro(lblMensagem, "Idade e camisa devem ser números inteiros!");
+            Mensagem.erro(lblMensagem, "Preencha a idade e o número da camisa!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             Mensagem.erro(lblMensagem, e.getMessage());
         }
@@ -192,7 +195,7 @@ public class JogadoresController {
             lblDetalhe.setText(selecionado.apresentar());
             Mensagem.sucesso(lblMensagem, "Jogador atualizado!");
         } catch (NumberFormatException e) {
-            Mensagem.erro(lblMensagem, "Idade e camisa devem ser números inteiros!");
+            Mensagem.erro(lblMensagem, "Preencha a idade e o número da camisa!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             Mensagem.erro(lblMensagem, e.getMessage());
         }
@@ -201,6 +204,11 @@ public class JogadoresController {
     @FXML
     private void excluir() {
         Jogador selecionado = tabelaElenco.getSelectionModel().getSelectedItem();
+        boolean confirmou = Mensagem.confirmar(tabelaElenco, "Remover " + selecionado.getNome() + " do elenco?",
+                "Os gols dele continuam contando na artilharia e no histórico das partidas.", "Remover");
+        if (!confirmou) {
+            return;
+        }
         cbTime.getValue().removerJogador(selecionado);
         limparCampos();
         Mensagem.sucesso(lblMensagem, "Jogador removido do elenco!");

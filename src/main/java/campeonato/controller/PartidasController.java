@@ -146,6 +146,9 @@ public class PartidasController {
         lblPendentes.textProperty().bind(Bindings.size(pendentes).asString("Pendentes: %d"));
         lblRealizadas.textProperty().bind(Bindings.size(realizadas).asString("Realizadas: %d"));
 
+        Campos.somenteNumeros(txtGolsCasa, 2);
+        Campos.somenteNumeros(txtGolsVisitante, 2);
+
         // A fila não permite escolher uma partida do meio: a tabela só mostra a ordem
         tabelaPendentes.setSelectionModel(null);
         tabelaPendentes.setFocusTraversable(false);
@@ -186,7 +189,7 @@ public class PartidasController {
             atualizarListas();
             Mensagem.sucesso(lblMensagem, "Partida registrada: " + partida);
         } catch (NumberFormatException e) {
-            Mensagem.erro(lblMensagem, "Informe os gols com números inteiros!");
+            Mensagem.erro(lblMensagem, "Preencha os gols dos dois times!");
         } catch (IllegalArgumentException | IllegalStateException e) {
             Mensagem.erro(lblMensagem, e.getMessage());
         }
@@ -194,6 +197,16 @@ public class PartidasController {
 
     @FXML
     private void desfazerUltimoResultado() {
+        Partida ultimo = campeonato.getUltimoResultado();
+        if (ultimo == null) {
+            return;
+        }
+        boolean confirmou = Mensagem.confirmar(tabelaHistorico, "Desfazer o resultado " + ultimo + "?",
+                "Os pontos, gols e autores desta partida serão retirados e ela volta a ser a próxima da fila.",
+                "Desfazer");
+        if (!confirmou) {
+            return;
+        }
         try {
             Partida partida = campeonato.desfazerUltimoResultado();
             atualizarListas();

@@ -7,6 +7,9 @@ package campeonato.model;
  */
 public abstract class Pessoa {
 
+    public static final int IDADE_MINIMA = 14;
+    public static final int IDADE_MAXIMA = 80;
+
     // ENCAPSULAMENTO
     private String nome;
     private int idade;
@@ -41,10 +44,11 @@ public abstract class Pessoa {
         return nome.trim();
     }
 
-    /** Regra de negócio: a idade deve ser maior que zero. */
+    /** Regra de negócio: a idade deve estar entre IDADE_MINIMA e IDADE_MAXIMA. */
     public static int validarIdade(int idade) {
-        if (idade <= 0) {
-            throw new IllegalArgumentException("A idade deve ser maior que zero!");
+        if (idade < IDADE_MINIMA || idade > IDADE_MAXIMA) {
+            throw new IllegalArgumentException(
+                    "A idade deve estar entre " + IDADE_MINIMA + " e " + IDADE_MAXIMA + " anos!");
         }
         return idade;
     }
