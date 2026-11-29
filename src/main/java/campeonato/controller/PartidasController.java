@@ -65,6 +65,12 @@ public class PartidasController {
     private Button btnRegistrar;
 
     @FXML
+    private Button btnDesfazer;
+
+    @FXML
+    private Label lblUltimo;
+
+    @FXML
     private Label lblMensagem;
 
     @FXML
@@ -144,6 +150,8 @@ public class PartidasController {
         tabelaPendentes.setSelectionModel(null);
         tabelaPendentes.setFocusTraversable(false);
         btnRegistrar.disableProperty().bind(Bindings.isEmpty(pendentes));
+        // Só dá para desfazer se já houver algum resultado registrado
+        btnDesfazer.disableProperty().bind(Bindings.isEmpty(realizadas));
     }
 
     public void setCampeonato(Campeonato campeonato) {
@@ -185,6 +193,17 @@ public class PartidasController {
     }
 
     @FXML
+    private void desfazerUltimoResultado() {
+        try {
+            Partida partida = campeonato.desfazerUltimoResultado();
+            atualizarListas();
+            Mensagem.sucesso(lblMensagem, "Resultado desfeito: " + partida + " voltou a ser a próxima partida.");
+        } catch (IllegalStateException e) {
+            Mensagem.erro(lblMensagem, e.getMessage());
+        }
+    }
+
+    @FXML
     private void adicionarAutor() {
         autores.add(cbAutor.getValue());
         Mensagem.limpar(lblMensagem);
@@ -211,6 +230,8 @@ public class PartidasController {
         realizadas.setAll(campeonato.getHistorico());
         tabelaPendentes.refresh();   // recalcula a coluna de ordem
         mostrarProxima(campeonato.getProximaPartida());
+        Partida ultimo = campeonato.getUltimoResultado();   // topo da pilha
+        lblUltimo.setText(ultimo == null ? "" : "Último: " + ultimo);
     }
 
     private void mostrarProxima(Partida partida) {

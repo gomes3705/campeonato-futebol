@@ -88,6 +88,11 @@
                     <Label text="Nenhuma partida realizada."/>
                 </placeholder>
             </TableView>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Button fx:id="btnDesfazer" text="Desfazer último resultado" styleClass="botao-secundario"
+                        onAction="#desfazerUltimoResultado"/>
+                <Label fx:id="lblUltimo" styleClass="texto" wrapText="true"/>
+            </HBox>
         </VBox>
     </HBox>
 </VBox>

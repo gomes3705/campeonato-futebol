@@ -25,6 +25,11 @@ public class Jogador extends Pessoa {
         golsMarcados++;
     }
 
+    /** Usado ao desfazer um resultado: tira os gols que tinham sido contados na partida. */
+    void removerGols(int quantidade) {
+        golsMarcados = Math.max(0, golsMarcados - quantidade);
+    }
+
     public int getGolsMarcados() {
         return golsMarcados;
     }

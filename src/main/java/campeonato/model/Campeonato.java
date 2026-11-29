@@ -3,12 +3,12 @@ package campeonato.model;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Queue;
 import java.util.Set;
 
 import javafx.collections.FXCollections;
@@ -31,11 +31,17 @@ public class Campeonato {
     // Map: busca de time pelo nome (garante nomes únicos)
     private final Map<String, Time> timesPorNome = new HashMap<>();
 
-    // Queue: partidas pendentes, na ordem em que devem acontecer
-    private final Queue<Partida> partidasPendentes = new ArrayDeque<>();
+    // Queue (fila): partidas pendentes, na ordem em que devem acontecer.
+    // O tipo é Deque, uma Queue que também permite mexer no começo: no dia a dia ela é usada
+    // como fila (offer/peek/poll); só ao desfazer um resultado a partida volta para a frente (offerFirst).
+    private final Deque<Partida> partidasPendentes = new ArrayDeque<>();
 
     // List: histórico das partidas já realizadas
     private final List<Partida> historico = new ArrayList<>();
+
+    // Pilha: resultados registrados. O último a entrar é o primeiro a sair (LIFO),
+    // como o "desfazer" de um editor: push ao registrar, pop ao desfazer.
+    private final Deque<Partida> pilhaResultados = new ArrayDeque<>();
 
     // Set: confrontos já gerados (evita gerar o mesmo jogo duas vezes)
     private final Set<String> confrontos = new HashSet<>();
@@ -158,6 +164,7 @@ public class Campeonato {
         proxima.finalizar(golsCasa, golsVisitante);
         partidasPendentes.poll();   // só sai da fila depois que o placar foi aceito
         historico.add(proxima);
+        pilhaResultados.push(proxima);
         for (Map.Entry<Jogador, Integer> entrada : golsPorJogador.entrySet()) {
             // SOBRECARGA: um gol usa registrarGol(jogador); mais de um, registrarGol(jogador, quantidade)
             if (entrada.getValue() == 1) {
@@ -167,6 +174,26 @@ public class Campeonato {
             }
         }
         return proxima;
+    }
+
+    /**
+     * Desfaz o último resultado registrado (pop na pilha): a partida perde o placar, os times e
+     * os jogadores voltam às estatísticas anteriores e ela volta a ser a PRÓXIMA da fila.
+     */
+    public Partida desfazerUltimoResultado() {
+        if (pilhaResultados.isEmpty()) {
+            throw new IllegalStateException("Não há resultado para desfazer!");
+        }
+        Partida ultima = pilhaResultados.pop();
+        ultima.desfazer();
+        historico.remove(ultima);
+        partidasPendentes.offerFirst(ultima);
+        return ultima;
+    }
+
+    /** Último resultado registrado, sem tirá-lo da pilha (peek). Null se não houver. */
+    public Partida getUltimoResultado() {
+        return pilhaResultados.peek();
     }
 
     private void validarAutores(Time time, int autores, int gols) {

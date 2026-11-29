@@ -85,6 +85,22 @@ public class Partida {
         timeVisitante.atualizarEstatisticas(golsVisitante, golsCasa);
     }
 
+    /** Volta a partida para "pendente", desfazendo placar, estatísticas dos times e gols dos autores. */
+    void desfazer() {
+        if (!realizada) {
+            throw new IllegalStateException("Esta partida ainda não foi realizada!");
+        }
+        for (Map.Entry<Jogador, Integer> entrada : autoresGols.entrySet()) {
+            entrada.getKey().removerGols(entrada.getValue());
+        }
+        autoresGols.clear();
+        timeCasa.desfazerEstatisticas(golsCasa, golsVisitante);
+        timeVisitante.desfazerEstatisticas(golsVisitante, golsCasa);
+        golsCasa = 0;
+        golsVisitante = 0;
+        realizada = false;
+    }
+
     public boolean envolve(Time time) {
         return timeCasa == time || timeVisitante == time;
     }

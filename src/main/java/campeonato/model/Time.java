@@ -110,6 +110,22 @@ public class Time {
         }
     }
 
+    /** Operação inversa de atualizarEstatisticas: usada ao desfazer um resultado. */
+    void desfazerEstatisticas(int golsFeitos, int golsSofridos) {
+        golsPro.set(golsPro.get() - golsFeitos);
+        golsContra.set(golsContra.get() - golsSofridos);
+
+        if (golsFeitos > golsSofridos) {
+            vitorias.set(vitorias.get() - 1);
+            pontos.set(pontos.get() - 3);
+        } else if (golsFeitos == golsSofridos) {
+            empates.set(empates.get() - 1);
+            pontos.set(pontos.get() - 1);
+        } else {
+            derrotas.set(derrotas.get() - 1);
+        }
+    }
+
     public String getNome() {
         return nome.get();
     }
